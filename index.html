@@ -1,0 +1,681 @@
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS Management System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans antialiased text-slate-800">
+
+    <!-- ========================================== -->
+    <!-- 1. LOGIN SCREEN SCREEN                     -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 border border-slate-200">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 mb-4">
+                    <i class="fa-solid fa-users-gear text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900">HRMS Portal Login</h1>
+                <p class="text-sm text-slate-500 mt-1">Apna User ID aur Password daal kar login karein</p>
+            </div>
+
+            <!-- Error Notification -->
+            <div id="loginError" class="hidden mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded">
+                <i class="fa-solid fa-triangle-exclamation mr-2"></i> Invalid User ID ya Password!
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">User ID</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-id-card"></i>
+                        </span>
+                        <input type="text" id="loginId" required placeholder="Ex: HRMS11111 ya HRMS101" 
+                            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="loginPassword" required placeholder="••••••••" 
+                            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                    </div>
+                </div>
+
+                <button type="submit" 
+                    class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md transition duration-200">
+                    Login Karein <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
+                </button>
+            </form>
+
+            <div class="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1">
+                <p class="font-bold text-slate-700">Demo Login Details:</p>
+                <p>• <b>Admin:</b> ID: <code class="bg-slate-200 px-1 rounded">HRMS11111</code> | Pass: <code class="bg-slate-200 px-1 rounded">AAS@4013103</code></p>
+                <p>• <b>Employee:</b> ID: <code class="bg-slate-200 px-1 rounded">HRMS101</code> | Pass: <code class="bg-slate-200 px-1 rounded">rahul@123</code></p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 2. ADMIN PANEL                             -->
+    <!-- ========================================== -->
+    <div id="adminPanel" class="hidden min-h-screen flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-64 bg-slate-900 text-white flex-shrink-0">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <span class="text-xl font-bold tracking-wide text-blue-400"><i class="fa-solid fa-shield-halved mr-2"></i>Admin Panel</span>
+            </div>
+            <nav class="p-4 space-y-2">
+                <button onclick="switchAdminTab('adminDash')" class="admin-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-800 bg-blue-600 text-white">
+                    <i class="fa-solid fa-chart-pie w-5"></i> <span>Dashboard</span>
+                </button>
+                <button onclick="switchAdminTab('adminEmpList')" class="admin-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-users w-5"></i> <span>Employee Management</span>
+                </button>
+                <button onclick="switchAdminTab('adminLeaves')" class="admin-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-calendar-check w-5"></i> <span>Leave Requests</span>
+                </button>
+                <button onclick="switchAdminTab('adminPayroll')" class="admin-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-800 text-slate-300">
+                    <i class="fa-solid fa-file-invoice-dollar w-5"></i> <span>Payroll Overview</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+                <h2 id="adminHeaderTitle" class="text-xl font-bold text-slate-800">HR Dashboard</h2>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm font-medium bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                        <i class="fa-solid fa-user-gear mr-1"></i> System Admin
+                    </span>
+                    <button onclick="logout()" class="text-sm bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 font-medium transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <main class="p-6 flex-1 overflow-y-auto">
+                <!-- Admin Tab 1: Dashboard -->
+                <div id="adminDashTab" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Total Employees</p>
+                                <p id="totalEmpCount" class="text-2xl font-bold text-slate-900 mt-1">3</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-lg"><i class="fa-solid fa-users text-2xl"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Present Today</p>
+                                <p class="text-2xl font-bold text-green-600 mt-1">2</p>
+                            </div>
+                            <div class="p-3 bg-green-50 text-green-600 rounded-lg"><i class="fa-solid fa-user-check text-2xl"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Pending Leaves</p>
+                                <p id="pendingLeavesCount" class="text-2xl font-bold text-amber-600 mt-1">1</p>
+                            </div>
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-clock text-2xl"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase">Monthly Payroll</p>
+                                <p class="text-2xl font-bold text-indigo-600 mt-1">₹1,15,000</p>
+                            </div>
+                            <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-indian-rupee-sign text-2xl"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Employee Action Table -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Recent Employee Activities</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase bg-slate-50">
+                                        <th class="p-3">Employee ID</th>
+                                        <th class="p-3">Name</th>
+                                        <th class="p-3">Department</th>
+                                        <th class="p-3">Today Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="p-3 font-semibold">HRMS101</td>
+                                        <td class="p-3">Rahul Kumar</td>
+                                        <td class="p-3">Web Development</td>
+                                        <td class="p-3"><span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Present (09:15 AM)</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold">HRMS102</td>
+                                        <td class="p-3">Priya Sharma</td>
+                                        <td class="p-3">UI/UX Design</td>
+                                        <td class="p-3"><span class="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">On Leave</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold">HRMS103</td>
+                                        <td class="p-3">Amit Verma</td>
+                                        <td class="p-3">Marketing</td>
+                                        <td class="p-3"><span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Present (09:30 AM)</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab 2: Employee List & Add Modal -->
+                <div id="adminEmpListTab" class="hidden space-y-6">
+                    <div class="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800">All Employees</h3>
+                        <button onclick="toggleModal('addEmpModal', true)" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center space-x-2">
+                            <i class="fa-solid fa-user-plus"></i> <span>Add New Employee</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="p-4">Emp ID</th>
+                                        <th class="p-4">Name</th>
+                                        <th class="p-4">Role / Dept</th>
+                                        <th class="p-4">Salary</th>
+                                        <th class="p-4">Password Format</th>
+                                        <th class="p-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminEmployeeTable" class="text-sm divide-y divide-slate-100">
+                                    <!-- Rendered dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab 3: Leave Management -->
+                <div id="adminLeavesTab" class="hidden space-y-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Pending Leave Applications</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="p-3">Employee</th>
+                                        <th class="p-3">Leave Type</th>
+                                        <th class="p-3">Dates</th>
+                                        <th class="p-3">Reason</th>
+                                        <th class="p-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaveRequestsTable" class="text-sm divide-y divide-slate-100">
+                                    <!-- Rendered via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab 4: Payroll Overview -->
+                <div id="adminPayrollTab" class="hidden space-y-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Monthly Salary Distribution</h3>
+                        <div class="space-y-4" id="adminPayrollList">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 3. EMPLOYEE PANEL                          -->
+    <!-- ========================================== -->
+    <div id="employeePanel" class="hidden min-h-screen flex flex-col md:flex-row">
+        <!-- Employee Sidebar -->
+        <aside class="w-full md:w-64 bg-slate-800 text-white flex-shrink-0">
+            <div class="p-6 border-b border-slate-700">
+                <span class="text-xl font-bold tracking-wide text-green-400"><i class="fa-solid fa-user-tie mr-2"></i>Employee Portal</span>
+            </div>
+            <nav class="p-4 space-y-2">
+                <button onclick="switchEmpTab('empHome')" class="emp-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium bg-green-600 text-white">
+                    <i class="fa-solid fa-house w-5"></i> <span>My Dashboard</span>
+                </button>
+                <button onclick="switchEmpTab('empAttendance')" class="emp-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-user-clock w-5"></i> <span>Attendance & Punch</span>
+                </button>
+                <button onclick="switchEmpTab('empLeave')" class="emp-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-plane-departure w-5"></i> <span>Apply Leave</span>
+                </button>
+                <button onclick="switchEmpTab('empPayslip')" class="emp-tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-receipt w-5"></i> <span>Salary Slip</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Employee Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">Welcome, <span id="empDisplayName" class="text-blue-600">Rahul Kumar</span>!</h2>
+                    <p class="text-xs text-slate-500">ID: <span id="empDisplayId">HRMS101</span></p>
+                </div>
+                <button onclick="logout()" class="text-sm bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 font-medium transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                </button>
+            </header>
+
+            <main class="p-6 flex-1 overflow-y-auto">
+                <!-- Employee Tab 1: Dashboard -->
+                <div id="empHomeTab" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Leave Balance</p>
+                            <p class="text-2xl font-bold text-blue-600 mt-1">12 Days</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">This Month Attendance</p>
+                            <p class="text-2xl font-bold text-green-600 mt-1">22 / 24 Days</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Designation</p>
+                            <p id="empDisplayRole" class="text-xl font-bold text-slate-800 mt-1">Web Developer</p>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Widget -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <h3 class="text-md font-bold text-slate-700 mb-2">Today's Attendance</h3>
+                        <p id="clockStatusText" class="text-sm text-slate-500 mb-4">Aapne abhi tak Clock In nahi kiya hai</p>
+                        <button id="clockBtn" onclick="toggleClock()" class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-full shadow-lg transition duration-200">
+                            <i class="fa-solid fa-fingerprint mr-2"></i> Clock In
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Employee Tab 2: Attendance Log -->
+                <div id="empAttendanceTab" class="hidden space-y-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Recent Attendance Logs</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                        <th class="p-3">Date</th>
+                                        <th class="p-3">Clock In</th>
+                                        <th class="p-3">Clock Out</th>
+                                        <th class="p-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="p-3">Today</td>
+                                        <td id="todayClockInTime" class="p-3">--:--</td>
+                                        <td id="todayClockOutTime" class="p-3">--:--</td>
+                                        <td class="p-3"><span id="todayStatusBadge" class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs">Not Marked</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3">Yesterday</td>
+                                        <td class="p-3">09:15 AM</td>
+                                        <td class="p-3">06:05 PM</td>
+                                        <td class="p-3"><span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs">Present</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Tab 3: Apply Leave -->
+                <div id="empLeaveTab" class="hidden space-y-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-lg">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Leave Request Form</h3>
+                        <form onsubmit="submitLeave(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Leave Type</label>
+                                <select id="leaveType" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
+                                    <option>Casual Leave (CL)</option>
+                                    <option>Sick Leave (SL)</option>
+                                    <option>Paid Leave (PL)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">From Date</label>
+                                    <input type="date" id="leaveFrom" required class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">To Date</label>
+                                    <input type="date" id="leaveTo" required class="w-full p-2.5 rounded-lg border border-slate-300 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Reason</label>
+                                <textarea id="leaveReason" rows="3" required placeholder="Leave lene ka karan batayein..." class="w-full p-2.5 rounded-lg border border-slate-300 text-sm"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+                                Submit Leave Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Employee Tab 4: Salary Slip -->
+                <div id="empPayslipTab" class="hidden space-y-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
+                        <div class="flex justify-between items-center border-b pb-4 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-900">Salary Slip</h3>
+                                <p class="text-xs text-slate-500">Month: Current Month</p>
+                            </div>
+                            <button onclick="alert('Payslip Downloaded!')" class="bg-slate-800 text-white text-xs px-3 py-2 rounded font-semibold">
+                                <i class="fa-solid fa-download mr-1"></i> Download PDF
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-sm mb-6 bg-slate-50 p-4 rounded-lg">
+                            <div><span class="text-slate-500">Employee Name:</span> <strong id="payslipName">Rahul Kumar</strong></div>
+                            <div><span class="text-slate-500">Employee ID:</span> <strong id="payslipId">HRMS101</strong></div>
+                            <div><span class="text-slate-500">Basic Salary:</span> <strong>₹35,000</strong></div>
+                            <div><span class="text-slate-500">Net Allowance:</span> <strong>₹5,000</strong></div>
+                        </div>
+                        <div class="border-t pt-4 flex justify-between items-center">
+                            <span class="text-lg font-bold text-slate-800">Total In-Hand Salary:</span>
+                            <span id="payslipTotal" class="text-2xl font-bold text-green-600">₹40,000</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- MODAL: ADD NEW EMPLOYEE                    -->
+    <!-- ========================================== -->
+    <div id="addEmpModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-xl shadow-xl p-6 border border-slate-200">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-bold text-slate-800">Naya Employee Add Karein</h3>
+                <button onclick="toggleModal('addEmpModal', false)" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="addNewEmployee(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Employee ID</label>
+                    <input type="text" id="newEmpId" placeholder="e.g. HRMS104" required class="w-full p-2 border rounded text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="newEmpName" placeholder="e.g. Amit Kumar" required class="w-full p-2 border rounded text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Role / Department</label>
+                    <input type="text" id="newEmpRole" placeholder="e.g. Developer" required class="w-full p-2 border rounded text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Salary (₹)</label>
+                    <input type="number" id="newEmpSalary" placeholder="e.g. 40000" required class="w-full p-2 border rounded text-sm">
+                </div>
+                <p class="text-xs text-slate-500 italic">*Password automatically <code>Name@123</code> ban jayega.</p>
+                <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-2 rounded text-sm">Add Employee</button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC                           -->
+    <!-- ========================================== -->
+    <script>
+        // Default Mock Data
+        let employees = [
+            { id: "HRMS101", name: "Rahul Kumar", role: "Web Developer", salary: 40000, password: "rahul@123" },
+            { id: "HRMS102", name: "Priya Sharma", role: "UI/UX Designer", salary: 38000, password: "priya@123" },
+            { id: "HRMS103", name: "Amit Verma", role: "Marketing Head", salary: 37000, password: "amit@123" }
+        ];
+
+        let leaveRequests = [
+            { id: 1, empId: "HRMS102", name: "Priya Sharma", type: "Sick Leave", dates: "12 Aug - 14 Aug", reason: "Fever and Rest", status: "Pending" }
+        ];
+
+        let loggedInUser = null;
+        let isClockedIn = false;
+
+        // 1. LOGIN SYSTEM
+        function handleLogin(e) {
+            e.preventDefault();
+            const idInput = document.getElementById('loginId').value.trim();
+            const passInput = document.getElementById('loginPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            // Admin Login Validation
+            if (idInput === "HRMS11111" && passInput === "AAS@4013103") {
+                errorDiv.classList.add('hidden');
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                renderAdminData();
+                return;
+            }
+
+            // Employee Login Validation (Check ID and Password pattern: Name@123)
+            const foundEmp = employees.find(emp => emp.id === idInput && emp.password === passInput);
+            
+            if (foundEmp) {
+                errorDiv.classList.add('hidden');
+                loggedInUser = foundEmp;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('employeePanel').classList.remove('hidden');
+                setupEmployeeDashboard();
+                return;
+            }
+
+            // Show Error if not matched
+            errorDiv.classList.remove('hidden');
+        }
+
+        function logout() {
+            loggedInUser = null;
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('employeePanel').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // 2. ADMIN PANEL LOGIC
+        function switchAdminTab(tabName) {
+            const tabs = ['adminDashTab', 'adminEmpListTab', 'adminLeavesTab', 'adminPayrollTab'];
+            tabs.forEach(tab => document.getElementById(tab).classList.add('hidden'));
+
+            if (tabName === 'adminDash') document.getElementById('adminDashTab').classList.remove('hidden');
+            if (tabName === 'adminEmpList') document.getElementById('adminEmpListTab').classList.remove('hidden');
+            if (tabName === 'adminLeaves') document.getElementById('adminLeavesTab').classList.remove('hidden');
+            if (tabName === 'adminPayroll') document.getElementById('adminPayrollTab').classList.remove('hidden');
+        }
+
+        function renderAdminData() {
+            // Update total count
+            document.getElementById('totalEmpCount').innerText = employees.length;
+            document.getElementById('pendingLeavesCount').innerText = leaveRequests.filter(l => l.status === "Pending").length;
+
+            // Render Employee Table
+            const empTable = document.getElementById('adminEmployeeTable');
+            empTable.innerHTML = '';
+            employees.forEach(emp => {
+                empTable.innerHTML += `
+                    <tr>
+                        <td class="p-4 font-semibold text-blue-600">${emp.id}</td>
+                        <td class="p-4 font-bold text-slate-800">${emp.name}</td>
+                        <td class="p-4">${emp.role}</td>
+                        <td class="p-4 font-semibold">₹${emp.salary.toLocaleString()}</td>
+                        <td class="p-4"><code class="bg-slate-100 px-2 py-1 rounded text-xs">${emp.password}</code></td>
+                        <td class="p-4">
+                            <button onclick="deleteEmployee('${emp.id}')" class="text-red-500 hover:text-red-700 text-xs font-bold">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Render Leave Requests
+            const leaveTable = document.getElementById('leaveRequestsTable');
+            leaveTable.innerHTML = '';
+            leaveRequests.forEach(req => {
+                leaveTable.innerHTML += `
+                    <tr>
+                        <td class="p-3"><strong>${req.name}</strong> (${req.empId})</td>
+                        <td class="p-3">${req.type}</td>
+                        <td class="p-3">${req.dates}</td>
+                        <td class="p-3">${req.reason}</td>
+                        <td class="p-3">
+                            ${req.status === 'Pending' ? `
+                                <button onclick="actionLeave(${req.id}, 'Approved')" class="px-2 py-1 bg-green-600 text-white text-xs rounded mr-1">Approve</button>
+                                <button onclick="actionLeave(${req.id}, 'Rejected')" class="px-2 py-1 bg-red-600 text-white text-xs rounded">Reject</button>
+                            ` : `<span class="font-bold text-xs ${req.status==='Approved'?'text-green-600':'text-red-600'}">${req.status}</span>`}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Render Payroll List
+            const payrollList = document.getElementById('adminPayrollList');
+            payrollList.innerHTML = '';
+            employees.forEach(emp => {
+                payrollList.innerHTML += `
+                    <div class="flex items-center justify-between p-3 border rounded-lg bg-slate-50">
+                        <div>
+                            <p class="font-bold text-slate-800">${emp.name}</p>
+                            <p class="text-xs text-slate-500">ID: ${emp.id} | Dept: ${emp.role}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-green-600">₹${emp.salary.toLocaleString()}</p>
+                            <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">Ready to Transfer</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function addNewEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById('newEmpId').value.trim();
+            const name = document.getElementById('newEmpName').value.trim();
+            const role = document.getElementById('newEmpRole').value.trim();
+            const salary = parseInt(document.getElementById('newEmpSalary').value);
+
+            const autoPassword = name.split(' ')[0].toLowerCase() + "@123";
+
+            employees.push({ id, name, role, salary, password: autoPassword });
+            renderAdminData();
+            toggleModal('addEmpModal', false);
+            e.target.reset();
+            alert(`New Employee Added successfully!\nPassword set to: ${autoPassword}`);
+        }
+
+        function deleteEmployee(empId) {
+            if(confirm("Kya aap sach me is employee ko hatana chahte hain?")) {
+                employees = employees.filter(e => e.id !== empId);
+                renderAdminData();
+            }
+        }
+
+        function actionLeave(reqId, status) {
+            const req = leaveRequests.find(r => r.id === reqId);
+            if(req) {
+                req.status = status;
+                renderAdminData();
+            }
+        }
+
+        // 3. EMPLOYEE PANEL LOGIC
+        function switchEmpTab(tabName) {
+            const tabs = ['empHomeTab', 'empAttendanceTab', 'empLeaveTab', 'empPayslipTab'];
+            tabs.forEach(tab => document.getElementById(tab).classList.add('hidden'));
+
+            if (tabName === 'empHome') document.getElementById('empHomeTab').classList.remove('hidden');
+            if (tabName === 'empAttendance') document.getElementById('empAttendanceTab').classList.remove('hidden');
+            if (tabName === 'empLeave') document.getElementById('empLeaveTab').classList.remove('hidden');
+            if (tabName === 'empPayslip') document.getElementById('empPayslipTab').classList.remove('hidden');
+        }
+
+        function setupEmployeeDashboard() {
+            if (!loggedInUser) return;
+            document.getElementById('empDisplayName').innerText = loggedInUser.name;
+            document.getElementById('empDisplayId').innerText = loggedInUser.id;
+            document.getElementById('empDisplayRole').innerText = loggedInUser.role;
+
+            document.getElementById('payslipName').innerText = loggedInUser.name;
+            document.getElementById('payslipId').innerText = loggedInUser.id;
+            document.getElementById('payslipTotal').innerText = `₹${loggedInUser.salary.toLocaleString()}`;
+        }
+
+        function toggleClock() {
+            const btn = document.getElementById('clockBtn');
+            const statusText = document.getElementById('clockStatusText');
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (!isClockedIn) {
+                isClockedIn = true;
+                btn.className = "px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-full shadow-lg transition duration-200";
+                btn.innerHTML = `<i class="fa-solid fa-fingerprint mr-2"></i> Clock Out`;
+                statusText.innerText = `Aapne ${now} par Clock In kar diya hai`;
+
+                document.getElementById('todayClockInTime').innerText = now;
+                document.getElementById('todayStatusBadge').className = "px-2 py-1 bg-green-100 text-green-700 rounded text-xs";
+                document.getElementById('todayStatusBadge').innerText = "Present";
+            } else {
+                isClockedIn = false;
+                btn.className = "px-8 py-3 bg-slate-400 cursor-not-allowed text-white font-bold rounded-full shadow-lg";
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-check mr-2"></i> Shift Completed`;
+                statusText.innerText = `Aapne ${now} par Clock Out kar diya hai`;
+
+                document.getElementById('todayClockOutTime').innerText = now;
+            }
+        }
+
+        function submitLeave(e) {
+            e.preventDefault();
+            const type = document.getElementById('leaveType').value;
+            const from = document.getElementById('leaveFrom').value;
+            const to = document.getElementById('leaveTo').value;
+            const reason = document.getElementById('leaveReason').value;
+
+            leaveRequests.push({
+                id: Date.now(),
+                empId: loggedInUser.id,
+                name: loggedInUser.name,
+                type: type,
+                dates: `${from} to ${to}`,
+                reason: reason,
+                status: "Pending"
+            });
+
+            alert("Leave Request submit ho gaya hai! Admin approval ka wait karein.");
+            e.target.reset();
+        }
+    </script>
+</body>
